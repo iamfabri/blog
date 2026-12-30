@@ -1,0 +1,59 @@
+---
+import Page from "../../layouts/Page.astro";
+import { languageFrom } from "../../lib/site";
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: "pt-br" } }];
+}
+
+const language = languageFrom(Astro.params.lang);
+const email = "contato.iamfabri@gmail.com";
+const t = {
+  en: {
+    title: "Contact",
+    intro: "This site is always being reviewed and updated.",
+    heading: "Found a bug or a mistake?",
+    detail: "Tell me, and I will fix it as soon as I can. Say which page it is on and what looks wrong.",
+    more: "Questions and suggestions are welcome too.",
+    copy: "Copy",
+    copied: "Copied!",
+  },
+  "pt-br": {
+    title: "Contato",
+    intro: "Este site está em revisão constante e é sempre atualizado.",
+    heading: "Achou um erro ou um bug?",
+    detail: "Me avise, que corrijo o mais rápido possível. Diga em qual página está e o que parece errado.",
+    more: "Dúvidas e sugestões também são bem-vindas.",
+    copy: "Copiar",
+    copied: "Copiado!",
+  },
+}[language];
+---
+
+<Page language={language} title={`${t.title} | Fabri`} description={`${t.heading} ${t.more}`} alternates={{ en: "contact/", "pt-br": "contact/" }}>
+  <h1>{t.title}</h1>
+  <article>
+    <p>{t.intro}</p>
+    <h2>{t.heading}</h2>
+    <p>{t.detail}</p>
+    <p>{t.more}</p>
+    <p class="mail">
+      <a href={`mailto:${email}`}>{email}</a>
+      <button type="button" class="copy-mail" data-mail={email} data-done={t.copied} aria-live="polite" hidden>{t.copy}</button>
+    </p>
+  </article>
+  <script>
+    const button = document.querySelector(".copy-mail");
+    if (button && navigator.clipboard) {
+      const label = button.textContent;
+      button.hidden = false;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.mail);
+          button.textContent = button.dataset.done;
+          setTimeout(() => (button.textContent = label), 2000);
+        } catch {}
+      });
+    }
+  </script>
+</Page>

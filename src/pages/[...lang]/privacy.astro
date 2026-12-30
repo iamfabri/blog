@@ -1,0 +1,77 @@
+---
+import Page from "../../layouts/Page.astro";
+import { languageFrom } from "../../lib/site";
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: "pt-br" } }];
+}
+
+const language = languageFrom(Astro.params.lang);
+const t = {
+  en: {
+    title: "Privacy",
+    description: "What this blog stores, and what happens to what you send.",
+    updated: "Last updated",
+    date: "27 December 2026",
+    statement: "GitHub privacy statement",
+    statementUrl: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+    who: ["Who is responsible", "The blog is run by Fabrício Figueiredo (Fabri)."],
+    does: "What this blog does",
+    items: [
+      "It does not ask you to sign up, log in or give personal data.",
+      "It does not use cookies or advertising. To count visits, it uses Cloudflare Web Analytics, which receives technical data about the visit, such as the page, where the visitor came from, the country, the browser and the type of device.",
+      "The theme button saves your choice only in your browser (local storage). It is not sent to anyone.",
+    ],
+    write: [
+      "If you write to me",
+      "I use your address and your message only to reply. They go through Gmail, a Google service. To see or delete what you sent me, ask at the same address.",
+    ],
+    hosting: ["Hosting", "The blog is hosted on GitHub Pages, and GitHub records the IP address of visitors for security reasons."],
+    links: ["Links to other sites", "Some links lead to pages outside this blog. There, each site’s own privacy rules apply."],
+    changes: ["Changes", "If this changes, this page will be updated first."],
+  },
+  "pt-br": {
+    title: "Privacidade",
+    description: "O que este blog guarda e o que acontece com o que você envia.",
+    updated: "Última atualização",
+    date: "27/12/2026",
+    statement: "Declaração de privacidade do GitHub",
+    statementUrl: "https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement",
+    who: ["Quem é o responsável", "O blog é mantido por Fabrício Figueiredo (Fabri)."],
+    does: "O que este blog faz",
+    items: [
+      "Não pede cadastro, login nem dados pessoais.",
+      "Não usa cookies nem anúncios. Para contar as visitas, usa o Cloudflare Web Analytics, que recebe dados técnicos do acesso, como a página, de onde a pessoa veio, o país, o navegador e o tipo de aparelho.",
+      "O botão de tema salva a sua escolha só no seu navegador (armazenamento local). Ela não é enviada a ninguém.",
+    ],
+    write: [
+      "Quando você me escreve",
+      "Uso o seu endereço e a mensagem só para responder. Eles passam pelo Gmail, que é um serviço do Google. Para ver ou apagar o que você me mandou, peça pelo mesmo endereço.",
+    ],
+    hosting: ["Hospedagem", "O blog é hospedado no GitHub Pages, e o GitHub registra o endereço IP de quem visita, por motivos de segurança."],
+    links: ["Links para outros sites", "Alguns links levam a páginas fora deste blog. Nelas valem as regras de privacidade de cada site."],
+    changes: ["Mudanças", "Se isso mudar, esta página será atualizada antes."],
+  },
+}[language];
+---
+
+<Page language={language} title={`${t.title} | Fabri`} description={t.description} alternates={{ en: "privacy/", "pt-br": "privacy/" }}>
+  <h1>{t.title}</h1>
+  <article>
+    <p>{t.updated}: <time datetime="2026-12-27">{t.date}</time>.</p>
+    <h2>{t.who[0]}</h2>
+    <p>{t.who[1]}</p>
+    <h2>{t.does}</h2>
+    <ul>{t.items.map((item) => <li>{item}</li>)}</ul>
+    <h2>{t.write[0]}</h2>
+    <p>{t.write[1]}</p>
+    <p><a href="mailto:contato.iamfabri@gmail.com">contato.iamfabri@gmail.com</a></p>
+    <h2>{t.hosting[0]}</h2>
+    <p>{t.hosting[1]}</p>
+    <p><a href={t.statementUrl} target="_blank" rel="noopener">{t.statement}</a></p>
+    <h2>{t.links[0]}</h2>
+    <p>{t.links[1]}</p>
+    <h2>{t.changes[0]}</h2>
+    <p>{t.changes[1]}</p>
+  </article>
+</Page>

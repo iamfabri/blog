@@ -1,0 +1,39 @@
+---
+import Page from "../../../layouts/Page.astro";
+import PostList from "../../../layouts/PostList.astro";
+import { getPosts, languageFrom, languages, text, url, type Language } from "../../../lib/site";
+
+export async function getStaticPaths() {
+  const all = await Promise.all(languages.map(async (language) => ({ language, posts: await getPosts(language) })));
+  return all.flatMap(({ language, posts }) =>
+    [...new Set(posts.flatMap((post) => post.data.tags))].map((tag) => {
+      const tagged = posts.filter((post) => post.data.tags.includes(tag));
+      // A translation lists its tags in the same order, which pairs each tag with its name in the other language.
+      const alternates: Partial<Record<Language, string>> = { [language]: `tags/${tag}/` };
+      for (const other of all.filter((each) => each.language !== language)) {
+        for (const post of tagged) {
+          const twin = other.posts.find((item) => item.slug === post.slug);
+          if (twin?.data.tags.length !== post.data.tags.length) continue;
+          alternates[other.language] = `tags/${twin.data.tags[post.data.tags.indexOf(tag)]}/`;
+          break;
+        }
+      }
+      return {
+        params: { lang: language === "en" ? undefined : language, tag },
+        props: { posts: tagged, alternates },
+      };
+    }),
+  );
+}
+
+const language = languageFrom(Astro.params.lang);
+const { tag } = Astro.params;
+const { posts, alternates } = Astro.props;
+const t = text[language];
+---
+
+<Page language={language} title={`#${tag} | ${t.title}`} description={`${t.tagged} #${tag}`} alternates={alternates}>
+  <h1>{t.tagged} #{tag}</h1>
+  <PostList language={language} posts={posts} />
+  <p><a href={url(language)}>← {t.all}</a></p>
+</Page>

@@ -1,0 +1,29 @@
+---
+import { text, url, type Language } from "../lib/site";
+
+interface Props {
+  language: Language;
+  posts: { slug: string; data: { title: string; description: string; date: Date; type: "article" | "note"; tags: string[] } }[];
+}
+
+const { language, posts } = Astro.props;
+---
+
+<ul class="posts">
+  {posts.map((post) => (
+    <li>
+      <time class="stamp" datetime={post.data.date.toISOString().slice(0, 10)}>
+        <b>{post.data.date.getUTCDate()}</b>
+        <span>{post.data.date.toLocaleDateString(text[language].locale, { month: "short", year: "numeric", timeZone: "UTC" }).replace(".", "").replace(" de ", " ")}</span>
+      </time>
+      <div>
+        <p class="kind">{text[language][post.data.type]}</p>
+        <h2><a href={url(language, `${post.slug}/`)}>{post.data.title}</a></h2>
+        <p>{post.data.description}</p>
+        <p class="tags">
+          {post.data.tags.map((tag) => <a href={url(language, `tags/${tag}/`)}>#{tag}</a>)}
+        </p>
+      </div>
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,21 @@
+---
+import Page from "../../layouts/Page.astro";
+import PostList from "../../layouts/PostList.astro";
+import { getPosts, languageFrom, text, url } from "../../lib/site";
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: "pt-br" } }];
+}
+
+const language = languageFrom(Astro.params.lang);
+const t = text[language];
+const posts = await getPosts(language);
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+---
+
+<Page language={language} title={`${t.title} | Fabri`} description={t.intro} alternates={{ en: "", "pt-br": "" }}>
+  <h1>{t.title}</h1>
+  <p class="intro">{t.intro}</p>
+  <p class="tags">{tags.map((tag) => <a href={url(language, `tags/${tag}/`)}>#{tag}</a>)}</p>
+  <PostList language={language} posts={posts} />
+</Page>

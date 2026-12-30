@@ -1,0 +1,40 @@
+---
+import { render } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { formatDate, getPosts, languageFrom, languages, text, url, type Language } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const all = await Promise.all(languages.map(async (language) => ({ language, posts: await getPosts(language) })));
+  return all.flatMap(({ language, posts }) =>
+    posts.map((post) => {
+      // Translations share the same file name, so they share the same address.
+      const alternates: Partial<Record<Language, string>> = {};
+      for (const other of all) {
+        if (other.posts.some((item) => item.slug === post.slug)) alternates[other.language] = `${post.slug}/`;
+      }
+      return {
+        params: { lang: language === "en" ? undefined : language, slug: post.slug },
+        props: { post, alternates },
+      };
+    }),
+  );
+}
+
+const language = languageFrom(Astro.params.lang);
+const { post, alternates } = Astro.props;
+const { Content } = await render(post);
+const t = text[language];
+---
+
+<Page language={language} title={`${post.data.title} | Fabri`} description={post.data.description} alternates={alternates}>
+  <article>
+    <p class="meta">
+      <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, language)}</time>
+      <span>{t[post.data.type]}</span>
+    </p>
+    <h1>{post.data.title}</h1>
+    <Content />
+    <p class="tags">{post.data.tags.map((tag) => <a href={url(language, `tags/${tag}/`)}>#{tag}</a>)}</p>
+  </article>
+  <p><a href={url(language)}>← {t.all}</a></p>
+</Page>
